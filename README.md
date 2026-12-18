@@ -1,2 +1,55 @@
-# fretwork
-An offline-first guitar practice toolkit for interval and chord recognition.
+# Fretwork
+
+A small offline-first guitar practice toolkit. Version 0.1 focuses on relative pitch and chord recognition.
+
+## Quick start
+
+**Prebuilt download:** unzip the release, keep its folders together, and double-click `Start Fretwork.cmd` on Windows. It uses Node.js (or Python 3 if Node.js is missing) to start a loopback-only web server. Then open **http://127.0.0.1:4173**. Keep the terminal open during practice. On macOS/Linux/WSL, run `node scripts/serve.mjs` from the extracted folder (or `python3 scripts/serve.py`).
+
+**Source checkout:** install Node.js 22.12+ (Node 22 LTS or newer), then:
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open http://127.0.0.1:4173. After the build, practice works without internet access. The local server binds only to 127.0.0.1. Use the same URL and browser profile each time so you retain your history.
+
+For development, run `npm run dev`. Run `npm test` to execute unit tests. For an optional browser smoke test, install Python Playwright (`python -m pip install playwright && python -m playwright install chromium`), start the compiled app in a separate terminal, and run `python tests/smoke.py`. Set `CHROMIUM_PATH` if using a system Chromium binary.
+
+## Exercises
+
+- **Intervals:** all 13 distances from unison to octave. Select any set of intervals; choose ascending, descending, together (harmonic), or mixed. Each question picks a random pitch and interval.
+- **Chord qualities:** major, minor, diminished, augmented, major 7, minor 7, dominant 7, half-diminished 7, diminished 7. Play notes together or as ascending arpeggios, or mix both. Voicings are root-position and close-position.
+- **Sound:** piano and guitar are synthesised locally, not sample recordings. There is adjustable volume and unlimited replay.
+- **Progress:** every submitted answer is saved automatically to browser local storage. See session accuracy and all-time statistics by interval or chord, filter by playback mode, and export a JSON backup. Clearing browser/site data erases this history. The export is a readable backup; direct import is not implemented in v0.1.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| 1–9, 0 | Choose options 1–10 |
+| R | Replay current sound |
+| N | Next question after answering |
+
+All controls also work with standard mouse and keyboard navigation. For exercises with more than ten answers, select the remaining options by clicking or tabbing to them.
+
+## Design and extensibility
+
+React and TypeScript with Vite, standard CSS and browser Web Audio. No backend database, runtime third-party services, accounts, tracking or external assets. The source is separated into musical definitions and exercise generation, the sound engine, the history store, and UI features.
+
+- `src/domain/music.ts`: interval/chord vocabulary and question generation.
+- `src/domain/history.ts`: versioned local persistence and statistics.
+- `src/audio/engine.ts`: scheduling and deterministic note synthesis.
+- `src/features/`: trainer, settings and history views.
+- `src/App.tsx`: exercise lifecycle and navigation.
+- `tests/`: music, audio and persistence regression tests.
+
+Future features such as fretboard drills, triad recognition, arpeggios and metronome practice can be added as independent feature modules.
+
+## Notes
+
+A harmonic unison is a single audible pitch. A simultaneous chord is not a recording of a real guitar or piano; both instruments are lightweight approximations. The app focuses on pitch recognition rather than identifying voicings/inversions or functional harmony.
+
+Local history is private and browser-specific; it never goes into the repository.
