@@ -144,7 +144,7 @@ export function App() {
         <span className="nav-label progress-label">TRACKING</span>
         <button className={page === 'history' ? 'nav-item active' : 'nav-item'} aria-current={page === 'history' ? 'page' : undefined} onClick={() => navigate('history')}><Icon name="history" /> Progress</button>
       </nav>
-      <div className="sidebar-footer"><span className="local-dot" /> Local & offline<span className="version">v0.2</span></div>
+      <div className="sidebar-footer"><span className="local-dot" /> Local & offline<span className="version">v0.2.1</span></div>
     </aside>
     <main className="main">
       {storageError && <div className="notice" role="alert">{storageError}</div>}

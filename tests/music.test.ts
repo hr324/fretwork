@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { CHORDS, DEFAULT_SETTINGS, INTERVALS, frequency, makeQuestion, noteName } from '../src/domain/music';
-import { noteSchedule, synthesizeGuitarNote } from '../src/audio/engine';
+import { noteSchedule } from '../src/audio/engine';
 import { pianoSample } from '../src/audio/piano';
+import { guitarSample } from '../src/audio/guitar';
 
 describe('music and question generation', () => {
   test('all thirteen interval distances are represented', () => {
@@ -45,7 +46,7 @@ describe('music and question generation', () => {
   });
 });
 
-describe('audio scheduling and synthesis', () => {
+describe('audio scheduling and recorded instruments', () => {
   test('together notes align; melodic notes are separated; harmonic unison does not double volume', () => {
     const settings={...DEFAULT_SETTINGS,intervalIds:['7']};
     expect(noteSchedule(makeQuestion('interval',{...settings,direction:'harmonic'},()=>0)).map(n=>n.offset)).toEqual([0,0]);
@@ -53,11 +54,13 @@ describe('audio scheduling and synthesis', () => {
     expect(noteSchedule(makeQuestion('interval',{...settings,intervalIds:['0'],direction:'harmonic'},()=>0))).toHaveLength(1);
     expect(noteSchedule(makeQuestion('chord',{...DEFAULT_SETTINGS,chordIds:['maj7'],chordPresentation:'arpeggiated'},()=>0)).map(n=>n.offset)).toEqual([0,.42,.84,1.26]);
   });
-  test('guitar produces finite, bounded, non-silent samples with a fade', () => {
-    const guitar = synthesizeGuitarNote(60, 12000);
-    expect(guitar.every(v => Number.isFinite(v) && Math.abs(v) <= 1)).toBe(true);
-    expect(guitar.some(v => Math.abs(v) > .1)).toBe(true);
-    expect(Math.abs(guitar.at(-1)!)).toBeLessThan(.001);
+  test('recorded guitar covers the entire exercise range, with at most two semitones of transposition', () => {
+    for (let midi = 48; midi <= 79; midi++) {
+      const sample = guitarSample(midi);
+      expect(Math.abs(sample.midi - midi)).toBeLessThanOrEqual(2);
+      expect(frequency(sample.midi) * sample.rate).toBeCloseTo(frequency(midi), 8);
+    }
+    expect(guitarSample(64)).toEqual({ midi: 64, file: 'E4.mp3', rate: 1 });
   });
   test('recorded piano covers the entire exercise range with at most a semitone shift', () => {
     for (let midi = 48; midi <= 79; midi++) {

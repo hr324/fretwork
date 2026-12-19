@@ -6,7 +6,8 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
     errors=[]
     piano_responses=[]
-    page.on('response', lambda r: piano_responses.append(r.status) if '/audio/piano/' in r.url else None)
+    guitar_responses=[]
+    page.on('response', lambda r: piano_responses.append(r.status) if '/audio/piano/' in r.url else guitar_responses.append(r.status) if '/audio/guitar/' in r.url else None)
     page.on('pageerror',lambda err: errors.append(str(err)))
     page.goto('http://127.0.0.1:4173')
     page.get_by_role('heading',name='Interval recognition').wait_for()
@@ -24,6 +25,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1700)
     assert not page.locator('.sound-visual').evaluate("(e) => e.classList.contains('is-playing')")
     assert page.locator('.notice').count()==0
+    assert guitar_responses and all(code == 200 for code in guitar_responses), guitar_responses
     page.keyboard.press('r')
     assert page.locator('.sound-visual').evaluate("(e) => e.classList.contains('is-playing')")
     page.keyboard.press('1')

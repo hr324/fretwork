@@ -1,38 +1,7 @@
-import { frequency, type Instrument, type Question } from '../domain/music';
-import { loadPianoSample, pianoSample } from './piano';
-
-/** Make a short, deterministic noise source for a plucked-string attack. */
-function noise(seed: number) {
-  let n = seed | 0;
-  return () => {
-    n = (Math.imul(n, 1664525) + 1013904223) | 0;
-    return n / 2147483648;
-  };
-}
-
-/** Render the original synthetic plucked-string guitar voice offline. */
-export function synthesizeGuitarNote(midi: number, sampleRate: number): Float32Array {
-  const f = frequency(midi);
-  const duration = 1.8;
-  const data = new Float32Array(Math.ceil(sampleRate * duration));
-  const partials = [1, 0.55, 0.24, 0.14, 0.09, 0.07, 0.045, 0.03, 0.02];
-  const rand = noise(41 + midi * 17);
-  for (let i = 0; i < data.length; i++) {
-    const t = i / sampleRate;
-    let signal = 0;
-    // Higher harmonics decay more quickly to imitate a darkening plucked string.
-    for (let h = 1; h <= partials.length; h++) {
-      const hz = f * h;
-      if (hz >= sampleRate / 2) break;
-      signal += partials[h - 1] * Math.exp(-(2.0 + h * 0.63) * t) * Math.sin(2 * Math.PI * hz * t + h * 0.22);
-    }
-    const attack = Math.min(1, t / 0.004);
-    const transient = rand() * Math.exp(-t * 110) * 0.075;
-    const tail = Math.min(1, (duration - t) / 0.075);
-    data[i] = Math.tanh((signal * attack + transient * attack) * 0.54) * tail * 0.62;
-  }
-  return data;
-}
+import type { Instrument, Question } from '../domain/music';
+import { pianoSample } from './piano';
+import { guitarSample } from './guitar';
+import { loadSample } from './sampler';
 
 export interface ScheduledNote { midi: number; offset: number }
 
@@ -50,8 +19,7 @@ export class AudioEngine {
   private context: AudioContext | null = null;
   private output: GainNode | null = null;
   private sources: AudioBufferSourceNode[] = [];
-  private guitarCache = new Map<number, AudioBuffer>();
-  private pianoCache = new Map<string, Promise<AudioBuffer>>();
+  private sampleCache = new Map<string, Promise<AudioBuffer>>();
   private sequence = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -75,28 +43,19 @@ export class AudioEngine {
     }
   }
 
-  /** Share decoded recordings across nearby pitches, and retry a failed fetch on replay. */
+  /** Share decoded recordings across nearby pitches, isolating instruments and retrying failed loads. */
   private async soundFor(ctx: AudioContext, midi: number, instrument: Instrument) {
-    if (instrument === 'piano') {
-      const sample = pianoSample(midi);
-      let pending = this.pianoCache.get(sample.file);
-      if (!pending) {
-        pending = loadPianoSample(ctx, sample.file).catch(error => {
-          this.pianoCache.delete(sample.file);
-          throw error;
-        });
-        this.pianoCache.set(sample.file, pending);
-      }
-      return { buffer: await pending, rate: sample.rate };
+    const sample = instrument === 'piano' ? pianoSample(midi) : guitarSample(midi);
+    const key = instrument + '/' + sample.file;
+    let pending = this.sampleCache.get(key);
+    if (!pending) {
+      pending = loadSample(ctx, instrument, sample.file).catch(error => {
+        this.sampleCache.delete(key);
+        throw error;
+      });
+      this.sampleCache.set(key, pending);
     }
-    let buffer = this.guitarCache.get(midi);
-    if (!buffer) {
-      const data = synthesizeGuitarNote(midi, ctx.sampleRate);
-      buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
-      buffer.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
-      this.guitarCache.set(midi, buffer);
-    }
-    return { buffer, rate: 1 };
+    return { buffer: await pending, rate: sample.rate };
   }
 
   /** Lazily initialise audio in a user gesture, and schedule one complete question. */

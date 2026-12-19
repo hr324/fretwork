@@ -22,7 +22,7 @@ For development, run `npm run dev`. Run `npm test` to execute unit tests. For an
 
 - **Intervals:** all 13 distances from unison to octave. Select any set of intervals; choose ascending, descending, together (harmonic), or mixed. Each question picks a random pitch and interval.
 - **Chord qualities:** major, minor, diminished, augmented, major 7, minor 7, dominant 7, half-diminished 7, diminished 7. Play notes together or as ascending arpeggios, or mix both. Voicings are root-position and close-position.
-- **Sound:** real [Salamander grand piano recordings](public/audio/piano/ATTRIBUTION.md) are bundled locally; guitar is synthesised. There is adjustable volume and unlimited replay.
+- **Sound:** real [Salamander grand piano recordings](public/audio/piano/ATTRIBUTION.md) and [FreePats clean jazz electric guitar recordings](public/audio/guitar/ATTRIBUTION.md) are bundled locally. There is adjustable volume and unlimited replay.
 - **Progress:** every submitted answer is saved automatically to browser local storage. See accuracy by interval or chord, confusion matrices and consecutive blocks of ten answers within sessions. Filter all statistics by the last 24 hours, 7 days, 30 days or all time and by actual playback mode. Export a JSON backup. Clearing browser/site data erases this history. The export is a readable backup; direct import is not yet implemented.
 
 ### Keyboard
@@ -42,8 +42,10 @@ React and TypeScript with Vite, standard CSS and browser Web Audio. No backend d
 - `src/domain/music.ts`: interval/chord vocabulary and question generation.
 - `src/domain/history.ts`: versioned local persistence and statistics.
 - `src/domain/analytics.ts`: time filters, confusion matrices and session trends.
-- `src/audio/engine.ts`: scheduling, decoded piano sample caching and guitar synthesis.
-- `src/audio/piano.ts`: recorded piano sample mapping and loading.
+- `src/audio/engine.ts`: scheduling, shared sample caching and cancellation.
+- `src/audio/piano.ts`: recorded piano sample mapping.
+- `src/audio/guitar.ts`: recorded electric guitar sample mapping.
+- `src/audio/sampler.ts`: shared sample selection, loading and peak normalisation.
 - `src/features/`: trainer, settings and history views.
 - `src/App.tsx`: exercise lifecycle and navigation.
 - `tests/`: music, audio and persistence regression tests.
@@ -52,7 +54,7 @@ Future features such as fretboard drills, triad recognition, arpeggios and metro
 
 ## Notes
 
-A harmonic unison is a single audible pitch. Piano playback layers real single-note recordings at fixed velocity; guitar remains a lightweight synthesis. The app focuses on pitch recognition rather than identifying voicings/inversions or functional harmony.
+A harmonic unison is a single audible pitch. Both instruments layer real single-note recordings at a fixed velocity. The electric guitar uses a clean jazz tone and does not simulate a particular fretboard fingering or strumming pattern. The app focuses on pitch recognition rather than identifying voicings/inversions or functional harmony.
 
 Local history is private and browser-specific; it never goes into the repository. Updating the build keeps the same storage key and schema.
 

@@ -1,6 +1,6 @@
 {
   "name": "fretwork",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "An offline-first ear trainer and guitar practice toolkit.",

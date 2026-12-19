@@ -71,3 +71,36 @@ test('stopping during a pending sample load prevents the old question from playi
   expect(sources).toHaveLength(0);
   expect(ended).not.toHaveBeenCalled();
 });
+
+
+test('guitar uses separate recordings and shares its own cache across replays', async () => {
+  vi.useFakeTimers();
+  const {sources, fetch, context} = audioFixture();
+  const engine = new AudioEngine();
+  const question = makeQuestion('interval', {...DEFAULT_SETTINGS, intervalIds:['2']}, () => 0);
+  question.notes = [48, 50];
+  await engine.play(question, 65, vi.fn());
+  const guitar = {...question, instrument: 'guitar' as const};
+  await engine.play(guitar, 65, vi.fn());
+  expect(fetch.mock.calls.map(c => c[0])).toEqual([
+    '/audio/piano/C3.mp3', '/audio/piano/Ds3.mp3',
+    '/audio/guitar/C3.mp3', '/audio/guitar/D3.mp3',
+  ]);
+  expect(sources.slice(-2).map(s => s.playbackRate.value)).toEqual([1, 1]);
+  expect(context.decodeAudioData).toHaveBeenCalledTimes(4);
+  await engine.play(guitar, 65, vi.fn());
+  expect(fetch).toHaveBeenCalledTimes(4);
+  engine.stop();
+});
+
+test('failed guitar sample downloads can be retried, rather than caching an error', async () => {
+  vi.useFakeTimers();
+  const {fetch} = audioFixture();
+  const engine = new AudioEngine();
+  const guitar = makeQuestion('interval', {...DEFAULT_SETTINGS, instrument:'guitar', intervalIds:['0'], direction:'harmonic'}, () => 0);
+  fetch.mockResolvedValueOnce({ok:false, arrayBuffer:async () => new ArrayBuffer(1)});
+  await expect(engine.play(guitar, 65, vi.fn())).rejects.toThrow('Sample unavailable');
+  await expect(engine.play(guitar, 65, vi.fn())).resolves.toBeUndefined();
+  expect(fetch).toHaveBeenCalledTimes(2);
+  engine.stop();
+});
