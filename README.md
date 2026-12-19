@@ -1,6 +1,6 @@
 # Fretwork
 
-A small offline-first guitar practice toolkit. Version 0.1 focuses on relative pitch and chord recognition.
+A small offline-first guitar practice toolkit. Version 0.2 focuses on relative pitch and chord recognition.
 
 ## Quick start
 
@@ -22,8 +22,8 @@ For development, run `npm run dev`. Run `npm test` to execute unit tests. For an
 
 - **Intervals:** all 13 distances from unison to octave. Select any set of intervals; choose ascending, descending, together (harmonic), or mixed. Each question picks a random pitch and interval.
 - **Chord qualities:** major, minor, diminished, augmented, major 7, minor 7, dominant 7, half-diminished 7, diminished 7. Play notes together or as ascending arpeggios, or mix both. Voicings are root-position and close-position.
-- **Sound:** piano and guitar are synthesised locally, not sample recordings. There is adjustable volume and unlimited replay.
-- **Progress:** every submitted answer is saved automatically to browser local storage. See session accuracy and all-time statistics by interval or chord, filter by playback mode, and export a JSON backup. Clearing browser/site data erases this history. The export is a readable backup; direct import is not implemented in v0.1.
+- **Sound:** real [Salamander grand piano recordings](public/audio/piano/ATTRIBUTION.md) are bundled locally; guitar is synthesised. There is adjustable volume and unlimited replay.
+- **Progress:** every submitted answer is saved automatically to browser local storage. See accuracy by interval or chord, confusion matrices and consecutive blocks of ten answers within sessions. Filter all statistics by the last 24 hours, 7 days, 30 days or all time and by actual playback mode. Export a JSON backup. Clearing browser/site data erases this history. The export is a readable backup; direct import is not yet implemented.
 
 ### Keyboard
 
@@ -37,11 +37,13 @@ All controls also work with standard mouse and keyboard navigation. For exercise
 
 ## Design and extensibility
 
-React and TypeScript with Vite, standard CSS and browser Web Audio. No backend database, runtime third-party services, accounts, tracking or external assets. The source is separated into musical definitions and exercise generation, the sound engine, the history store, and UI features.
+React and TypeScript with Vite, standard CSS and browser Web Audio. No backend database, runtime third-party services, accounts or tracking. All audio recordings are served locally. The source is separated into musical definitions and exercise generation, the sound engine, the history store, and UI features.
 
 - `src/domain/music.ts`: interval/chord vocabulary and question generation.
 - `src/domain/history.ts`: versioned local persistence and statistics.
-- `src/audio/engine.ts`: scheduling and deterministic note synthesis.
+- `src/domain/analytics.ts`: time filters, confusion matrices and session trends.
+- `src/audio/engine.ts`: scheduling, decoded piano sample caching and guitar synthesis.
+- `src/audio/piano.ts`: recorded piano sample mapping and loading.
 - `src/features/`: trainer, settings and history views.
 - `src/App.tsx`: exercise lifecycle and navigation.
 - `tests/`: music, audio and persistence regression tests.
@@ -50,6 +52,17 @@ Future features such as fretboard drills, triad recognition, arpeggios and metro
 
 ## Notes
 
-A harmonic unison is a single audible pitch. A simultaneous chord is not a recording of a real guitar or piano; both instruments are lightweight approximations. The app focuses on pitch recognition rather than identifying voicings/inversions or functional harmony.
+A harmonic unison is a single audible pitch. Piano playback layers real single-note recordings at fixed velocity; guitar remains a lightweight synthesis. The app focuses on pitch recognition rather than identifying voicings/inversions or functional harmony.
 
-Local history is private and browser-specific; it never goes into the repository.
+Local history is private and browser-specific; it never goes into the repository. Updating the build keeps the same storage key and schema.
+
+## Updating an existing checkout
+
+End your session, optionally export a history backup from Progress, stop the server, then run:
+
+```sh
+git pull
+npm run build
+```
+
+Run `npm ci` too if dependencies change in a later update. Launch as usual. Keep using the same browser profile and exactly `http://127.0.0.1:4173`; other addresses/ports or private browsing use separate storage. Do not clear browser site data.

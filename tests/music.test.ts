@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { CHORDS, DEFAULT_SETTINGS, INTERVALS, frequency, makeQuestion, noteName } from '../src/domain/music';
-import { noteSchedule, synthesizeNote } from '../src/audio/engine';
+import { noteSchedule, synthesizeGuitarNote } from '../src/audio/engine';
+import { pianoSample } from '../src/audio/piano';
 
 describe('music and question generation', () => {
   test('all thirteen interval distances are represented', () => {
@@ -52,14 +53,18 @@ describe('audio scheduling and synthesis', () => {
     expect(noteSchedule(makeQuestion('interval',{...settings,intervalIds:['0'],direction:'harmonic'},()=>0))).toHaveLength(1);
     expect(noteSchedule(makeQuestion('chord',{...DEFAULT_SETTINGS,chordIds:['maj7'],chordPresentation:'arpeggiated'},()=>0)).map(n=>n.offset)).toEqual([0,.42,.84,1.26]);
   });
-  test('both instruments produce distinct, finite, bounded non-silent samples', () => {
-    const piano=synthesizeNote(60,'piano',12000);
-    const guitar=synthesizeNote(60,'guitar',12000);
-    expect(piano.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)).toBe(true);
-    expect(guitar.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)).toBe(true);
-    expect(piano.some(v=>Math.abs(v)>.1)).toBe(true);
-    expect(guitar.some(v=>Math.abs(v)>.1)).toBe(true);
-    expect(piano[500]).not.toBe(guitar[500]);
-    expect(Math.abs(piano.at(-1)!)).toBeLessThan(.001);
+  test('guitar produces finite, bounded, non-silent samples with a fade', () => {
+    const guitar = synthesizeGuitarNote(60, 12000);
+    expect(guitar.every(v => Number.isFinite(v) && Math.abs(v) <= 1)).toBe(true);
+    expect(guitar.some(v => Math.abs(v) > .1)).toBe(true);
+    expect(Math.abs(guitar.at(-1)!)).toBeLessThan(.001);
+  });
+  test('recorded piano covers the entire exercise range with at most a semitone shift', () => {
+    for (let midi = 48; midi <= 79; midi++) {
+      const sample = pianoSample(midi);
+      expect(Math.abs(sample.midi - midi)).toBeLessThanOrEqual(1);
+      expect(frequency(sample.midi) * sample.rate).toBeCloseTo(frequency(midi), 8);
+    }
+    expect(pianoSample(60)).toEqual({ midi: 60, file: 'C4.mp3', rate: 1 });
   });
 });

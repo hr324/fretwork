@@ -163,3 +163,36 @@ tr:last-child td { border-bottom: 0; }
   .listen-button { margin-top: 15px; }
   .answer { min-height: 51px; padding: 8px 11px; }
 }
+
+/* Progress filters apply to the whole history view. */
+.history-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 16px; }
+.history-toolbar .history-tabs { margin-bottom: 0; }
+.history-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.session-filter { min-width: 0; }
+.session-filter select { min-width: 0; max-width: 100%; }
+
+/* Count-based confusion matrix. Scroll the table rather than the whole page. */
+.matrix-key { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; color: var(--muted); font-size: 11px; margin: 0 0 12px; }
+.matrix-key span { display: inline-flex; align-items: center; gap: 5px; }
+.matrix-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
+.matrix-swatch.good { background: #8baf9b; }
+.matrix-swatch.mistake { background: #e1aa7f; }
+.confusion-table { border-collapse: separate; border-spacing: 3px; }
+.confusion-table th, .confusion-table td { text-align: center; min-width: 34px; padding: 8px 6px; border: 0; border-radius: 4px; }
+.confusion-table th:first-child { text-align: left; }
+.confusion-table tbody th { background: #f7f8f5; }
+.matrix-value, .matrix-total { font-weight: 650; color: #17271f; }
+.matrix-zero { color: #89918a; background: #f5f6f4; }
+.matrix-total { background: #edf1eb; }
+
+/* Each chart bar represents one block of answers, including incomplete last blocks. */
+.trend { display: flex; align-items: stretch; gap: 8px; }
+.trend-axis { color: var(--muted); font-size: 10px; display: flex; flex-direction: column; justify-content: space-between; height: 120px; padding-top: 1px; }
+.trend-scroll { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 5px; }
+.trend-bars { display: flex; gap: 6px; width: max-content; min-width: 100%; }
+.trend-block { flex: 1 0 42px; text-align: center; max-width: 100px; }
+.trend-track { height: 120px; position: relative; background: repeating-linear-gradient(to top, #e9eee8 0 1px, transparent 1px 50%); border-bottom: 1px solid #d9e2da; display: flex; justify-content: center; align-items: flex-end; }
+.trend-fill { background: #91b3a0; border-radius: 4px 4px 0 0; width: min(70%, 48px); }
+.trend-track strong { position: absolute; font-size: 10px; color: #254d38; transform: translateY(-2px); }
+.trend-label { display: block; font-size: 10px; color: var(--muted); margin-top: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.live-trend { margin-top: 0; }

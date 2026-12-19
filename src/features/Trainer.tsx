@@ -1,3 +1,4 @@
+import { SessionTrend } from '../components/SessionTrend';
 import { Icon } from '../components/Icon';
 import { answerLabel, noteName, presentationLabel, type Choice, type Mode, type Question } from '../domain/music';
 import { summarize, type Attempt } from '../domain/history';
@@ -76,5 +77,6 @@ export function Trainer({ mode, options, question, guess, playing, attempts, onS
       </div>
     </section>
     <div className="keyboard-hints"><span>Keyboard shortcuts</span><span><kbd>1</kbd>–<kbd>9</kbd> / <kbd>0</kbd> Answer</span><span><kbd>R</kbd> Replay</span><span><kbd>N</kbd> Next</span></div>
+    {attempts.length > 0 && <section className="panel history-panel live-trend"><div className="panel-heading"><div><h2>Session accuracy</h2><p>Consecutive groups of 10 answers.</p></div></div><SessionTrend attempts={attempts} /></section>}
   </div>;
 }
