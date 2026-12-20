@@ -1,6 +1,6 @@
 # Fretwork
 
-A small offline-first guitar practice toolkit. Version 0.2 focuses on relative pitch and chord recognition.
+A small offline-first guitar practice toolkit. Version 0.3 includes relative pitch, chord recognition and triad fretboard drills.
 
 ## Quick start
 
@@ -23,6 +23,7 @@ For development, run `npm run dev`. Run `npm test` to execute unit tests. For an
 - **Intervals:** all 13 distances from unison to octave. Select any set of intervals; choose ascending, descending, together (harmonic), or mixed. Each question picks a random pitch and interval.
 - **Chord qualities:** major, minor, diminished, augmented, major 7, minor 7, dominant 7, half-diminished 7, diminished 7. Play notes together or as ascending arpeggios, or mix both. Voicings are root-position and close-position.
 - **Sound:** real [Salamander grand piano recordings](public/audio/piano/ATTRIBUTION.md) and [FreePats clean jazz electric guitar recordings](public/audio/guitar/ATTRIBUTION.md) are bundled locally. There is adjustable volume and unlimited replay.
+- **Triad trainer:** random major/minor triads on selected adjacent string sets, optional inversion prompts, and a 30–240 BPM metronome with tap tempo, pause and volume. Advance manually (N) or automatically after a configurable number of beats. Your triad settings persist separately; the drill is self-assessed, with no microphone or automatic scoring.
 - **Progress:** every submitted answer is saved automatically to browser local storage. See accuracy by interval or chord, confusion matrices and consecutive blocks of ten answers within sessions. Filter all statistics by the last 24 hours, 7 days, 30 days or all time and by actual playback mode. Export a JSON backup. Clearing browser/site data erases this history. The export is a readable backup; direct import is not yet implemented.
 
 ### Keyboard
@@ -33,7 +34,7 @@ For development, run `npm run dev`. Run `npm test` to execute unit tests. For an
 | R | Replay current sound |
 | N | Next question after answering |
 
-All controls also work with standard mouse and keyboard navigation. For exercises with more than ten answers, select the remaining options by clicking or tabbing to them.
+In the triad trainer, N advances immediately and Space toggles the metronome when focus is outside interactive controls. All controls also work with standard mouse and keyboard navigation. For exercises with more than ten answers, select the remaining options by clicking or tabbing to them.
 
 ## Design and extensibility
 
@@ -41,6 +42,8 @@ React and TypeScript with Vite, standard CSS and browser Web Audio. No backend d
 
 - `src/domain/music.ts`: interval/chord vocabulary and question generation.
 - `src/domain/history.ts`: versioned local persistence and statistics.
+- `src/domain/triads.ts`: triad prompt generation, beat progression and local settings.
+- `src/audio/metronome.ts`: audio-clock click scheduling.
 - `src/domain/analytics.ts`: time filters, confusion matrices and session trends.
 - `src/audio/engine.ts`: scheduling, shared sample caching and cancellation.
 - `src/audio/piano.ts`: recorded piano sample mapping.
@@ -50,7 +53,7 @@ React and TypeScript with Vite, standard CSS and browser Web Audio. No backend d
 - `src/App.tsx`: exercise lifecycle and navigation.
 - `tests/`: music, audio and persistence regression tests.
 
-Future features such as fretboard drills, triad recognition, arpeggios and metronome practice can be added as independent feature modules.
+Future features such as functional ear training, arpeggios and further fretboard drills can be added as independent feature modules.
 
 ## Notes
 

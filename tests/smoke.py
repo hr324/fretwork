@@ -1,6 +1,6 @@
 """Optional end-to-end smoke test; run against the compiled app on port 4173."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     page=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
@@ -63,6 +63,41 @@ with sync_playwright() as p:
     assert not page.get_by_role('checkbox',name='Minor 3rd').is_checked()
     page.get_by_role('button',name='Progress').click()
     assert len(page.evaluate("JSON.parse(localStorage.getItem('fretwork.practice.v1')).attempts"))==2
+    # Triad prompts are independent from ear-training history; test both timing modes.
+    page.get_by_role('button',name='Triad trainer',exact=True).click()
+    page.get_by_role('heading',name='Triad trainer').wait_for()
+    expect(page.get_by_label('Automatically change prompts')).not_to_be_checked()
+    expect(page.locator('.triad-inversion')).to_have_text('All three inversions')
+    page.get_by_label('Specify inversion').check()
+    assert page.locator('.triad-inversion').inner_text() in ('Root position','1st inversion','2nd inversion')
+    page.get_by_label('Tempo in BPM').fill('240')
+    page.get_by_label('Tempo in BPM').press('Enter')
+    expect(page.get_by_label('Metronome tempo')).to_have_value('240')
+    page.get_by_role('button',name='Start metronome').click()
+    page.wait_for_timeout(1300)
+    prompt_number=page.locator('.triad-prompt .eyebrow').inner_text()
+    page.wait_for_timeout(1100)
+    assert page.locator('.triad-prompt .eyebrow').inner_text()==prompt_number
+    page.keyboard.press('n')
+    assert page.locator('.triad-prompt .eyebrow').inner_text()!=prompt_number
+    page.get_by_role('button',name='Pause').click()
+    page.get_by_label('Automatically change prompts').check()
+    page.get_by_label('Beats per prompt').select_option('4')
+    prompt_number=page.locator('.triad-prompt .eyebrow').inner_text()
+    page.get_by_role('button',name='Start metronome').click()
+    expect(page.locator('.triad-prompt .eyebrow')).not_to_have_text(prompt_number,timeout=4000)
+    page.get_by_role('button',name='Pause').click()
+    paused=page.locator('.triad-prompt .eyebrow').inner_text()
+    page.wait_for_timeout(1300)
+    assert page.locator('.triad-prompt .eyebrow').inner_text()==paused
+    page.reload()
+    page.get_by_role('button',name='Triad trainer',exact=True).click()
+    expect(page.get_by_label('Tempo in BPM')).to_have_value('240')
+    expect(page.get_by_label('Specify inversion')).to_be_checked()
+    expect(page.get_by_label('Automatically change prompts')).to_be_checked()
+    expect(page.get_by_label('Beats per prompt')).to_have_value('4')
+    assert len(page.evaluate("JSON.parse(localStorage.getItem('fretwork.practice.v1')).attempts"))==2
+    page.get_by_role('button',name='Progress').click()
     page.get_by_role('button',name='Clear history').click()
     page.get_by_role('button',name='Cancel').click()
     assert len(page.evaluate("JSON.parse(localStorage.getItem('fretwork.practice.v1')).attempts"))==2
@@ -73,6 +108,8 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844})
     page.get_by_role('navigation',name='Main navigation').get_by_role('button',name='Intervals',exact=True).click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.get_by_role('button',name='Triad trainer',exact=True).click()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
-    print('Browser smoke test passed: settings, playback in both instruments, replay, answer locking, shortcuts, history, export, reload, clear, mobile width. No JS errors.')
+    print('Browser smoke test passed: settings, playback in both instruments, replay, answer locking, shortcuts, history, triad drill, metronome, export, reload, clear, mobile width. No JS errors.')
     browser.close()

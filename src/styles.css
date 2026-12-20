@@ -196,3 +196,49 @@ tr:last-child td { border-bottom: 0; }
 .trend-track strong { position: absolute; font-size: 10px; color: #254d38; transform: translateY(-2px); }
 .trend-label { display: block; font-size: 10px; color: var(--muted); margin-top: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .live-trend { margin-top: 0; }
+
+/* Dedicated triad drill: large readable prompts and metronome controls beside settings. */
+.triad-prompt { overflow: hidden; margin-bottom: 16px; }
+.triad-prompt-body { text-align: center; padding: 38px 18px 32px; }
+.triad-prompt-body h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 740; letter-spacing: -2px; line-height: 1.12; color: #253f31; }
+.triad-prompt-body h2 span { font-weight: 550; }
+.triad-strings { display: flex; justify-content: center; gap: 7px; margin: 23px 0 15px; }
+.triad-strings span { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #d9e5da; border-radius: 9px; background: #edf4ee; color: #28543e; font-size: 22px; font-weight: 700; }
+.triad-inversion { font-size: 16px; font-weight: 600; color: #54695b; }
+.triad-prompt-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 22px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.triad-prompt-footer .field-help { margin: 0; }
+.next-triad { min-height: 42px; margin-left: auto; }
+.prompt-timing { flex: 1; min-width: 100px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prompt-progress { background: #e9eee8; height: 6px; border-radius: 6px; overflow: hidden; margin-top: 7px; max-width: 220px; }
+.prompt-progress > div { height: 100%; background: var(--accent); transition: width .12s; }
+.metronome-panel { padding: 20px 22px; }
+.metronome-panel .panel-heading { margin-bottom: 16px; }
+.metronome-beats { display: flex; align-items: center; gap: 7px; }
+.metronome-beats span { height: 12px; width: 12px; border-radius: 50%; background: #e1e8e2; border: 1px solid #d5dfd7; }
+.metronome-beats span.downbeat { width: 15px; height: 15px; }
+.metronome-beats span.on { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px #e2eee5; }
+.tempo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tempo-stepper { display: flex; align-items: center; gap: 6px; }
+.tempo-step { font-size: 21px; line-height: 1; width: 38px; height: 38px; padding: 0; }
+.tempo-step:disabled { opacity: .45; }
+.tempo-number { display: flex; align-items: baseline; gap: 3px; }
+.tempo-number input { width: 76px; font-size: 33px; font-weight: 720; color: #253f31; text-align: center; border: 0; background: transparent; font-variant-numeric: tabular-nums; appearance: textfield; }
+.tempo-number input::-webkit-inner-spin-button, .tempo-number input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.tempo-number span { font-size: 11px; color: var(--muted); font-weight: 650; }
+.tap-tempo { margin-left: auto; }
+.tempo-slider { width: 100%; margin: 18px 0 0; accent-color: var(--accent); }
+.tempo-range { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px; }
+.metronome-bottom { display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; }
+.click-volume { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+.click-volume input { width: clamp(70px, 10vw, 120px); accent-color: var(--accent); }
+.triad-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.triad-options .check-row { border-right: 1px solid #edf0eb; min-height: 38px; }
+.triad-settings .check-row { min-height: 38px; }
+.triad-settings .check-row:has(input:disabled) { cursor: default; }
+.triad-beat-select { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 13px; }
+@media(max-width: 670px) {
+  .triad-layout .triad-settings { order: 0; }
+  .triad-prompt-body { padding-top: 32px; padding-bottom: 28px; }
+  .triad-prompt-footer, .metronome-panel { padding: 15px; }
+  .sidebar nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
