@@ -5,10 +5,11 @@ import { SettingsPanel } from './features/SettingsPanel';
 import { Trainer } from './features/Trainer';
 import { History } from './features/History';
 import { TriadTrainer } from './features/TriadTrainer';
+import { ArpeggioTrainer } from './features/ArpeggioTrainer';
 import { emptyData, loadData, saveData, type Attempt } from './domain/history';
 import { enabledChoices, makeQuestion, type Mode, type Question, type Settings } from './domain/music';
 
-type Page = Mode | 'history' | 'triads';
+type Page = Mode | 'history' | 'triads' | 'arpeggios';
 
 /** Handle browsers where localStorage is unavailable even when accessed. */
 function initialData() {
@@ -77,7 +78,7 @@ export function App() {
 
   /** Begin an unlimited practice session with the currently selected settings. */
   function start() {
-    if (page === 'history' || page === 'triads' || !enabledChoices(page, data.settings).length) return;
+    if (page === 'history' || page === 'triads' || page === 'arpeggios' || !enabledChoices(page, data.settings).length) return;
     setSession(crypto.randomUUID());
     next(page);
   }
@@ -120,7 +121,7 @@ export function App() {
   // Global keyboard controls avoid intercepting typing, radio controls and sliders.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (page === 'history' || page === 'triads' || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+      if (page === 'history' || page === 'triads' || page === 'arpeggios' || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
       const target = event.target as HTMLElement | null;
       if (target?.matches('input, select, textarea, [contenteditable="true"]')) return;
       if (event.key.toLowerCase() === 'r' && question) { event.preventDefault(); void play(question); }
@@ -144,14 +145,15 @@ export function App() {
         <button className={page === 'chord' ? 'nav-item active' : 'nav-item'} aria-current={page === 'chord' ? 'page' : undefined} onClick={() => navigate('chord')}><Icon name="chord" /> Chord qualities</button>
         <span className="nav-label progress-label">FRETBOARD</span>
         <button className={page === 'triads' ? 'nav-item active' : 'nav-item'} aria-current={page === 'triads' ? 'page' : undefined} onClick={() => navigate('triads')}><Icon name="fretboard" /> Triad trainer</button>
+        <button className={page === 'arpeggios' ? 'nav-item active' : 'nav-item'} aria-current={page === 'arpeggios' ? 'page' : undefined} onClick={() => navigate('arpeggios')}><Icon name="fretboard" /> Arpeggio trainer</button>
         <span className="nav-label progress-label">TRACKING</span>
         <button className={page === 'history' ? 'nav-item active' : 'nav-item'} aria-current={page === 'history' ? 'page' : undefined} onClick={() => navigate('history')}><Icon name="history" /> Progress</button>
       </nav>
-      <div className="sidebar-footer"><span className="local-dot" /> Local & offline<span className="version">v0.3.0</span></div>
+      <div className="sidebar-footer"><span className="local-dot" /> Local & offline<span className="version">v0.4.0</span></div>
     </aside>
     <main className="main">
       {storageError && <div className="notice" role="alert">{storageError}</div>}
-      {page === 'triads' ? <TriadTrainer /> : page === 'history' ? <History data={data} onClear={()=>setData(prev=>({...prev,attempts:[]}))} /> :
+      {page === 'triads' ? <TriadTrainer /> : page === 'arpeggios' ? <ArpeggioTrainer /> : page === 'history' ? <History data={data} onClear={()=>setData(prev=>({...prev,attempts:[]}))} /> :
         <>
           <div className="page-header">
             <div><div className="eyebrow">Ear training</div><h1>{page === 'interval' ? 'Interval recognition' : 'Chord recognition'}</h1>

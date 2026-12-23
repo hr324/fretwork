@@ -1,4 +1,4 @@
-import { clampBpm } from '../domain/triads';
+import { clampBpm } from '../domain/drill';
 
 const LOOKAHEAD = 0.1; // Schedule audio on the Web Audio clock, not the UI timer.
 const TICK_MS = 25;

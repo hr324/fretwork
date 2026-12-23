@@ -146,7 +146,7 @@ tr:last-child td { border-bottom: 0; }
   .sidebar { width: 74px; flex-basis: 74px; align-items: center; padding: 22px 8px; } .brand { padding: 0; margin-bottom: 32px; } .brand > div:last-child, .nav-label, .sidebar-footer { display: none; } .sidebar nav { width: 100%; } .nav-item { flex-direction: column; justify-content: center; text-align: center; font-size: 10px; gap: 4px; padding: 9px 2px; margin-bottom: 7px; } .nav-item svg { width: 20px; height: 20px; } .practice-layout { grid-template-columns: minmax(0,1fr) 262px; } .settings-panel { padding: 15px; } .main { padding: 25px 17px; } .segments { grid-template-columns: repeat(2,1fr); } .stat { padding: 11px; min-height: 76px; } .stat strong { font-size: 24px; } .stat span { font-size: 11px; }
 }
 @media(max-width: 670px) {
-  .app { display: block; }.sidebar { position: static; height: auto; width: 100%; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; gap: 8px; align-items: center; } .brand { margin: 0; } .brand-mark { width: 32px; height: 32px; } .sidebar nav { display: flex; width: auto; flex: 1; gap: 3px; } .nav-item { font-size: 11px; margin: 0; flex: 1; flex-direction: row; padding: 8px 5px; } .nav-item svg { width: 16px; height: 16px; } .main { padding: 22px 12px; } .page-header { align-items: flex-start; margin-bottom: 18px; } .page-header p { font-size: 12px; } .practice-layout { display: flex; flex-direction: column; gap: 10px; } .trainer-column,.settings-panel { width: 100%; } .settings-panel { order: -1; } .option-list { grid-template-columns: 1fr 1fr; } .check-row { border-right: 1px solid #edf0eb; } .segments { grid-template-columns: repeat(auto-fit,minmax(62px,1fr)); } .listen-area { padding-top: 21px; } .answer-section { padding: 15px; } .history-panel { padding: 13px; } .history-panel .panel-heading { flex-wrap: wrap; } .page-header .button { padding: 8px; font-size: 11px; } .feedback { flex-wrap: wrap; } .keyboard-hints { gap: 8px; } 
+  .app { display: block; }.sidebar { position: static; height: auto; width: 100%; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; gap: 8px; align-items: center; } .brand { margin: 0; } .brand-mark { width: 32px; height: 32px; } .sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); width: auto; flex: 1; min-width: 0; gap: 3px; } .nav-item { font-size: 11px; margin: 0; flex-direction: row; padding: 8px 5px; } .nav-item svg { width: 16px; height: 16px; } .main { padding: 22px 12px; } .page-header { align-items: flex-start; margin-bottom: 18px; } .page-header p { font-size: 12px; } .practice-layout { display: flex; flex-direction: column; gap: 10px; } .trainer-column,.settings-panel { width: 100%; } .settings-panel { order: -1; } .option-list { grid-template-columns: 1fr 1fr; } .check-row { border-right: 1px solid #edf0eb; } .segments { grid-template-columns: repeat(auto-fit,minmax(62px,1fr)); } .listen-area { padding-top: 21px; } .answer-section { padding: 15px; } .history-panel { padding: 13px; } .history-panel .panel-heading { flex-wrap: wrap; } .page-header .button { padding: 8px; font-size: 11px; } .feedback { flex-wrap: wrap; } .keyboard-hints { gap: 8px; }
 }
 @media(min-width: 1101px) {
   .interval-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -197,13 +197,14 @@ tr:last-child td { border-bottom: 0; }
 .trend-label { display: block; font-size: 10px; color: var(--muted); margin-top: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .live-trend { margin-top: 0; }
 
-/* Dedicated triad drill: large readable prompts and metronome controls beside settings. */
+/* Shared fretboard drill: large readable prompts and metronome controls beside settings. */
 .triad-prompt { overflow: hidden; margin-bottom: 16px; }
 .triad-prompt-body { text-align: center; padding: 38px 18px 32px; }
 .triad-prompt-body h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 740; letter-spacing: -2px; line-height: 1.12; color: #253f31; }
-.triad-prompt-body h2 span { font-weight: 550; }
+.triad-prompt-body h2 span { font-weight: 550; overflow-wrap: anywhere; }
 .triad-strings { display: flex; justify-content: center; gap: 7px; margin: 23px 0 15px; }
 .triad-strings span { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #d9e5da; border-radius: 9px; background: #edf4ee; color: #28543e; font-size: 22px; font-weight: 700; }
+.arpeggio-root-label { margin: -6px 0 12px; }
 .triad-inversion { font-size: 16px; font-weight: 600; color: #54695b; }
 .triad-prompt-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 22px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 .triad-prompt-footer .field-help { margin: 0; }
@@ -234,6 +235,7 @@ tr:last-child td { border-bottom: 0; }
 .triad-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .triad-options .check-row { border-right: 1px solid #edf0eb; min-height: 38px; }
 .triad-settings .check-row { min-height: 38px; }
+.triad-options .check-row span { min-width: 0; overflow-wrap: anywhere; }
 .triad-settings .check-row:has(input:disabled) { cursor: default; }
 .triad-beat-select { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 13px; }
 @media(max-width: 670px) {
